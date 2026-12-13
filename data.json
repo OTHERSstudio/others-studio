@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "guests": [
   {
    "key": "bewhy",
@@ -168,6 +168,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "wIBeqtVx08A",
+   "title": "음악에 숨길 수 없는 것",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "CTgh1XTW8bA",
    "title": "악마 뿔 아닙니다",
