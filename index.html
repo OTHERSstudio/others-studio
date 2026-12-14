@@ -561,7 +561,8 @@ function playFeed(series,start){
 }
 // open group: card nearest the screen center rises while scrolling sideways
 let pickT=0;
-document.querySelectorAll('.rail').forEach(r=>{let q=0;r.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()-pickT<700)return;
+const TOUCH=matchMedia('(hover:none)');
+document.querySelectorAll('.rail').forEach(r=>{let q=0;r.addEventListener('scroll',()=>{if(q||!TOUCH.matches)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()-pickT<700)return;
  const rb=r.getBoundingClientRect(),mid=rb.left+rb.width/2;
  r.querySelectorAll('.grp.is-open').forEach(g=>{g.classList.add('live');let best=null,bd=1e9;g.querySelectorAll('.sh').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-mid);let t=Math.max(0,1-d/(b.width*.6));t=t*t*(3-2*t);c.style.setProperty('--r',t.toFixed(3));if(d<bd){bd=d;best=c}});
   if(best&&!best.classList.contains('front')){g.querySelectorAll('.sh.front').forEach(x=>x.classList.remove('front'));best.classList.add('front')}})})},{passive:true})});
@@ -595,7 +596,7 @@ addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}
 addEventListener('resize',frame);frame();
 for(const a of document.querySelectorAll('.arrows')){
  const rl=document.getElementById(a.dataset.for);const [pv,nx]=a.querySelectorAll('button');
- const step=d=>rl.scrollBy({left:d*rl.clientWidth*.8,behavior:'smooth'});
+ const step=d=>{pickT=Date.now()+600;rl.scrollBy({left:d*rl.clientWidth*.8,behavior:'smooth'})};
  pv.addEventListener('click',()=>step(-1));nx.addEventListener('click',()=>step(1));
  rl.tabIndex=0;rl.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight')step(1);if(ev.key==='ArrowLeft')step(-1)});
 }
