@@ -109,7 +109,7 @@ nav a.s.on{background:var(--c);color:#000}
 .feat .circ img{width:100%;height:100%;object-fit:cover}
 .feat h3{margin:0;font-size:clamp(40px,6vw,88px);line-height:.95;letter-spacing:-.05em;font-weight:800}
 .feat h3.wm{font-weight:400;letter-spacing:-.04em}.feat h3.wm b{font-weight:600}
-.feat .flogo{width:100%;max-width:560px;aspect-ratio:4559/641;color:#fff}
+.feat .flogo{width:100%;max-width:560px;aspect-ratio:4559/641;color:var(--c)}
 .feat .en1{margin-top:8px;font-size:clamp(16px,1.5vw,19px)}
 .feat p{font-size:clamp(18px,1.8vw,22px);font-weight:600;margin:18px 0 0}
 
@@ -238,6 +238,9 @@ button.win{all:unset;box-sizing:border-box;cursor:pointer;position:relative;disp
 button.win:focus-visible .ring{outline:4px solid #fff;outline-offset:6px}
 /* mood question + answers */
 .mood{padding:clamp(96px,14vw,200px) max(5vw,16px) 0}
+.mood-q .w>span{display:inline-block;filter:blur(14px);opacity:0;letter-spacing:.06em;transition:filter 1s ease,opacity 1s ease,letter-spacing 1.2s cubic-bezier(.22,1,.36,1)}
+.mood-q.in-view .w>span{filter:none;opacity:1;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){.mood-q .w>span{filter:none;opacity:1;letter-spacing:0;transition:none}}
 .mood-q{margin:0;font-weight:600;font-size:6.2vw;line-height:1;letter-spacing:-.05em;white-space:nowrap;text-align:center}
 .mood-a{margin-top:clamp(48px,7vw,104px);display:flex;flex-direction:column;gap:clamp(20px,3vw,40px)}
 .ans{all:unset;cursor:pointer;display:block;max-width:100%}
@@ -307,7 +310,10 @@ nav a.s{transition:background .3s,color .3s}
 .sh .play:hover,.epc .th16 .play:hover,.pbtn:hover{transform:scale(1.12);background:rgba(255,255,255,.34)!important;-webkit-backdrop-filter:blur(16px) saturate(1.8) brightness(1.25);backdrop-filter:blur(16px) saturate(1.8) brightness(1.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.3)}
 .sh .play:active,.epc .th16 .play:active,.pbtn:active{transform:scale(1.02)}
 .rail{padding-top:20px;padding-bottom:48px;margin-top:-20px;margin-bottom:-40px}
-.feat .circ{position:relative;box-shadow:0 30px 60px -12px rgba(0,0,0,.7)}
+.feat .circ{position:relative;box-shadow:0 30px 60px -12px rgba(0,0,0,.7),0 0 0 2px var(--c),0 0 90px -10px color-mix(in srgb,var(--c) 55%,transparent)}
+.feat{position:relative;isolation:isolate}
+.feat::before{content:"";position:absolute;z-index:-1;left:max(5vw,16px);top:clamp(64px,9vw,128px);width:min(52vw,720px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);transform:scale(1.25);pointer-events:none}
+@media(max-width:700px){.feat::before{width:calc(100% - 2*max(5vw,16px))}}
 .feat .circ::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.55);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 75%,rgba(255,255,255,.05))}
 /* turntable: shorts titles as grooves, spin to pick */
 .deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:center;padding:clamp(48px,7vw,96px) max(5vw,16px) 0}
@@ -338,10 +344,14 @@ nav a.s{transition:background .3s,color .3s}
 .needle{pointer-events:none;right:-3%;width:13%;height:3px;background:linear-gradient(90deg,var(--c),rgba(255,255,255,.95))}
 @media (max-width:700px),(hover:none){.hint2{display:none}}
 /* opened stack: cards overlap like a hand; the picked one rises to the front, tap it again to play */
-.grp.is-open .sh{position:relative;z-index:calc(40 - var(--k));transition:transform .75s cubic-bezier(.22,1,.36,1),box-shadow .75s cubic-bezier(.22,1,.36,1)}
+.grp.is-open .sh{position:relative;z-index:var(--z,calc(40 - var(--k)));transition:filter .55s ease,box-shadow .65s cubic-bezier(.22,1,.36,1)}
+.grp.is-open .sh.front{animation:comefwd .6s cubic-bezier(.22,1,.36,1)}
+@keyframes comefwd{from{transform:scale(.965)}to{transform:none}}
+.grp.is-open .sh:not(.front){filter:brightness(.72)}
 .grp.is-open .sh~.sh{margin-left:calc(var(--w) * -.52)!important}
 .grp.is-open .sh.front{z-index:60;transform:none!important;box-shadow:0 40px 70px -10px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.4)!important}
-.grp.is-open .sh:not(.front) .play{opacity:0;transition:opacity .2s}
+.grp.is-open .sh .play,.grp.is-open .sh .t{transition:opacity .4s ease}
+.grp.is-open .sh:not(.front) .play{opacity:0}
 .grp.is-open .sh:not(.front) .t{opacity:0}
 .sh,.epc,.tv,.disc,.spk{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
@@ -395,11 +405,11 @@ nav a.s{transition:background .3s,color .3s}
   <div><span class="logo flogo" style="--m:url(logo/mix.svg)" role="img" aria-label="OTHERS mix"></span><p class="ko">당신의 공간을 감각적으로 만들어줄 다양한 믹스</p><p class="en1">Mixes that set the mood of your space.</p></div>
  </div>
  <div class="mood"><p class="mood-q" data-q>What’s the mood of this mix?</p></div>
- <div class="sets" id="mix-sets" style="padding-top:clamp(40px,6vw,80px)"></div>
  <div class="deck" id="deck">
   <div class="disc-wrap"><div class="disc" id="disc"><div class="spokes" id="spokes"></div><div class="label"><span class="logo" style="--m:url(logo/mix.svg)" role="img" aria-label="OTHERS mix"></span></div></div><div class="needle" aria-hidden="true"></div></div>
   <div class="now"><p class="hint2">판을 돌려서 골라 보세요</p><p class="nt" id="now-t"></p><p class="na" id="now-a"></p><button class="pbtn" id="now-play" type="button">Play</button></div>
  </div>
+ <div class="sets" id="mix-sets" style="padding-top:clamp(40px,6vw,80px)"></div>
  <div class="rail-h"><h2>Shorts</h2><div class="arrows" data-for="r-mix"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
  <div class="rail" id="r-mix"></div>
  <div style="height:clamp(56px,8vw,112px)"></div>
@@ -475,7 +485,7 @@ function render(){
 // quotes rise word by word
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.intersectionRatio>=.3)e.target.classList.add('in-view');else if(!e.isIntersecting)e.target.classList.remove('in-view')}},{threshold:[0,.3]});
 for(const b of document.querySelectorAll('[data-split]')){b.innerHTML='<span class="row">'+[...b.textContent.trim()].map((c,i)=>`<span class="ch" style="transition-delay:${i*70}ms">${esc(c)}</span>`).join('')+'</span>';b.setAttribute('aria-label',b.textContent);io.observe(b)}
-function splitQuotes(){for(const q of document.querySelectorAll('[data-q]')){const ws=q.textContent.trim().split(/\s+/);q.innerHTML=ws.map((w,i)=>`<span class="w"><span style="transition-delay:${i*45}ms">${i===0?'<span class="mk">“</span>':''}${esc(w)}${i===ws.length-1?'<span class="mk">”</span>':''}</span></span>`).join(' ');io.observe(q)}}
+function splitQuotes(){for(const q of document.querySelectorAll('[data-q]')){const ws=q.textContent.trim().split(/\s+/);q.innerHTML=ws.map((w,i)=>`<span class="w"><span style="transition-delay:${i*(q.classList.contains("mood-q")?140:45)}ms">${i===0?'<span class="mk">“</span>':''}${esc(w)}${i===ws.length-1?'<span class="mk">”</span>':''}</span></span>`).join(' ');io.observe(q)}}
 
 // player overlay
 const ov=$('#ov'),body=$('#ovbody');let lastFocus=null,feedObs=null;
@@ -554,17 +564,18 @@ function playFeed(series,start){
 }
 // open group: card nearest the screen center rises while scrolling sideways
 let pickT=0;
+function setFront(c){const g=c.closest('.grp'),cs=[...g.querySelectorAll('.sh')],f=cs.indexOf(c);cs.forEach((x,k)=>{x.classList.toggle('front',k===f);x.style.setProperty('--z',60-Math.abs(k-f))})}
 const TOUCH=matchMedia('(hover:none)');
 document.querySelectorAll('.rail').forEach(r=>{let q=0;r.addEventListener('scroll',()=>{if(q||!TOUCH.matches)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()-pickT<700)return;
  const rb=r.getBoundingClientRect(),mid=rb.left+rb.width/2;
  r.querySelectorAll('.grp.is-open').forEach(g=>{let best=null,bd=1e9;g.querySelectorAll('.sh').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-mid);if(d<bd){bd=d;best=c}});
-  if(best&&!best.classList.contains('front')){g.querySelectorAll('.sh.front').forEach(x=>x.classList.remove('front'));best.classList.add('front')}})})},{passive:true})});
-document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.grp.is-open .sh');if(!c||c.classList.contains('front'))return;c.parentElement.querySelectorAll('.sh.front').forEach(x=>x.classList.remove('front'));c.classList.add('front')});
+  if(best&&!best.classList.contains('front')){setFront(best)}})})},{passive:true})});
+let hovT=0;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.grp.is-open .sh');clearTimeout(hovT);if(!c||c.classList.contains('front'))return;hovT=setTimeout(()=>setFront(c),90)});
 document.addEventListener('click',e=>{
  const ep=e.target.closest('[data-ep]');if(ep){e.preventDefault();playEp(ep.dataset.ep,ep.dataset.t);return}
  const gp=e.target.closest('.grp');if(!gp)document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));
- if(gp&&!gp.classList.contains('is-open')&&+gp.dataset.n>1){e.preventDefault();document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));gp.classList.remove('live');gp.classList.add('is-open');pickT=Date.now();gp.querySelectorAll('.sh').forEach((x,j)=>x.classList.toggle('front',j===0));return}
- if(gp&&gp.classList.contains('is-open')){const c=e.target.closest('.sh');if(c&&!c.classList.contains('front')){e.preventDefault();pickT=Date.now();gp.classList.remove('live');gp.querySelectorAll('.sh.front').forEach(x=>x.classList.remove('front'));c.classList.add('front');return}}
+ if(gp&&!gp.classList.contains('is-open')&&+gp.dataset.n>1){e.preventDefault();document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));gp.classList.remove('live');gp.classList.add('is-open');pickT=Date.now();setFront(gp.querySelector('.sh'));return}
+ if(gp&&gp.classList.contains('is-open')){const c=e.target.closest('.sh');if(c&&!c.classList.contains('front')){e.preventDefault();pickT=Date.now();gp.classList.remove('live');setFront(c);return}}
  const sh=e.target.closest('[data-feed]');if(sh){e.preventDefault();playFeed(sh.dataset.feed,+sh.dataset.i)}
 });
 
