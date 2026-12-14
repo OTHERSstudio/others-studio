@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "guests": [
   {
    "key": "bewhy",
@@ -168,6 +168,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "-YKFw3G8_W4",
+   "title": "비와이 하면 떠오르는 것",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "YptA0599Hj8",
    "title": "갈빗대 흘린 피 색깔은 삼다수",
