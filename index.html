@@ -177,10 +177,9 @@ footer h2 .ko{display:block;font-size:.3em;letter-spacing:-.04em;margin-top:24px
  .grp:not(.is-open):hover .ly1{transform:translate3d(54px,-10px,-110px) rotateY(22deg)}
  .grp:not(.is-open):hover .ly2{transform:translate3d(100px,-20px,-220px) rotateY(22deg)}
 }
-/* opened: the layers unfold one by one like pages turning flat */
 .grp.is-open .ly{visibility:hidden}
-.grp.is-open .sh~.sh{width:var(--w);margin-left:12px;animation:unfold .8s cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(var(--k)*70ms)}
-@keyframes unfold{from{transform:translateX(calc(-100% - 12px)) rotateY(-75deg) translateZ(-120px)}to{transform:none}}
+.grp.is-open .sh~.sh{width:var(--w);margin-left:14px;animation:unfold .8s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(var(--k)*45ms)}
+@keyframes unfold{from{transform:translateX(calc(var(--k) * -1 * (100% + 14px))) scale(.94);opacity:0}to{transform:none;opacity:1}}
 .grp.is-open{margin-right:22px}
 @keyframes fadein{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .grp:not(.is-open)[data-n="1"] .cnt,.grp[data-n="1"] .ly{display:none}
@@ -343,16 +342,10 @@ nav a.s{transition:background .3s,color .3s}
 .label .logo{color:#fff}.label::after{display:none}
 .needle{pointer-events:none;right:-3%;width:13%;height:3px;background:linear-gradient(90deg,var(--c),rgba(255,255,255,.95))}
 @media (max-width:700px),(hover:none){.hint2{display:none}}
-/* opened stack: cards overlap like a hand; the picked one rises to the front, tap it again to play */
-.grp.is-open .sh{position:relative;z-index:var(--z,calc(40 - var(--k)));transition:filter .55s ease,box-shadow .65s cubic-bezier(.22,1,.36,1)}
-.grp.is-open .sh.front{animation:comefwd .6s cubic-bezier(.22,1,.36,1)}
-@keyframes comefwd{from{transform:scale(.965)}to{transform:none}}
-.grp.is-open .sh:not(.front){filter:brightness(.72)}
-.grp.is-open .sh~.sh{margin-left:calc(var(--w) * -.52)!important}
-.grp.is-open .sh.front{z-index:60;transform:none!important;box-shadow:0 40px 70px -10px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.4)!important}
-.grp.is-open .sh .play,.grp.is-open .sh .t{transition:opacity .4s ease}
-.grp.is-open .sh:not(.front) .play{opacity:0}
-.grp.is-open .sh:not(.front) .t{opacity:0}
+/* opened: cards glide out of the stack into an even gallery, Apple-style spring */
+.grp.is-open .sh{position:relative;z-index:calc(40 - var(--k));transition:transform .6s cubic-bezier(.32,.72,0,1),box-shadow .6s cubic-bezier(.32,.72,0,1)}
+@media(hover:hover){.grp.is-open .sh:hover{transform:scale(1.035)!important;z-index:50;box-shadow:0 34px 60px -14px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.45)!important}}
+.grp.is-open .sh:active{transform:scale(.97)!important;transition-duration:.18s}
 .sh,.epc,.tv,.disc,.spk{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -562,20 +555,10 @@ function playFeed(series,start){
   if(e.isIntersecting){if(!old)box.insertAdjacentHTML('beforeend',`<iframe src="${embed(e.target.dataset.id)}&loop=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="short"></iframe>`)}else if(old)old.remove()}},{root:feed,threshold:.6});
  [...feed.children].forEach(c=>feedObs.observe(c));
 }
-// open group: card nearest the screen center rises while scrolling sideways
-let pickT=0;
-function setFront(c){const g=c.closest('.grp'),cs=[...g.querySelectorAll('.sh')],f=cs.indexOf(c);cs.forEach((x,k)=>{x.classList.toggle('front',k===f);x.style.setProperty('--z',60-Math.abs(k-f))})}
-const TOUCH=matchMedia('(hover:none)');
-document.querySelectorAll('.rail').forEach(r=>{let q=0;r.addEventListener('scroll',()=>{if(q||!TOUCH.matches)return;q=requestAnimationFrame(()=>{q=0;if(Date.now()-pickT<700)return;
- const rb=r.getBoundingClientRect(),mid=rb.left+rb.width/2;
- r.querySelectorAll('.grp.is-open').forEach(g=>{let best=null,bd=1e9;g.querySelectorAll('.sh').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-mid);if(d<bd){bd=d;best=c}});
-  if(best&&!best.classList.contains('front')){setFront(best)}})})},{passive:true})});
-let hovT=0;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.grp.is-open .sh');clearTimeout(hovT);if(!c||c.classList.contains('front'))return;hovT=setTimeout(()=>setFront(c),90)});
 document.addEventListener('click',e=>{
  const ep=e.target.closest('[data-ep]');if(ep){e.preventDefault();playEp(ep.dataset.ep,ep.dataset.t);return}
  const gp=e.target.closest('.grp');if(!gp)document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));
- if(gp&&!gp.classList.contains('is-open')&&+gp.dataset.n>1){e.preventDefault();document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));gp.classList.remove('live');gp.classList.add('is-open');pickT=Date.now();setFront(gp.querySelector('.sh'));return}
- if(gp&&gp.classList.contains('is-open')){const c=e.target.closest('.sh');if(c&&!c.classList.contains('front')){e.preventDefault();pickT=Date.now();gp.classList.remove('live');setFront(c);return}}
+ if(gp&&!gp.classList.contains('is-open')&&+gp.dataset.n>1){e.preventDefault();document.querySelectorAll('.grp.is-open').forEach(x=>x.classList.remove('is-open'));gp.classList.add('is-open');return}
  const sh=e.target.closest('[data-feed]');if(sh){e.preventDefault();playFeed(sh.dataset.feed,+sh.dataset.i)}
 });
 
@@ -601,7 +584,7 @@ addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}
 addEventListener('resize',frame);frame();
 for(const a of document.querySelectorAll('.arrows')){
  const rl=document.getElementById(a.dataset.for);const [pv,nx]=a.querySelectorAll('button');
- const step=d=>{pickT=Date.now()+600;rl.scrollBy({left:d*rl.clientWidth*.8,behavior:'smooth'})};
+ const step=d=>{rl.scrollBy({left:d*rl.clientWidth*.8,behavior:'smooth'})};
  pv.addEventListener('click',()=>step(-1));nx.addEventListener('click',()=>step(1));
  rl.tabIndex=0;rl.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight')step(1);if(ev.key==='ArrowLeft')step(-1)});
 }
