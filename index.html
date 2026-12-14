@@ -52,6 +52,7 @@ nav a.s.on{background:var(--c);color:#000}
 /* series opener */
 .open{background:var(--c);color:#000;padding:clamp(88px,14vh,160px) 0 clamp(40px,6vw,72px);overflow:hidden}
 .big{font-weight:800;font-size:clamp(140px,34vw,520px);line-height:.8;letter-spacing:-.07em;white-space:nowrap;padding:0 0 .06em 3vw;overflow:hidden;text-rendering:geometricPrecision}
+.big .row{display:inline-block;transform:translate3d(var(--bx,0),0,0)}
 .big .ch{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
 .big.in-view .ch{transform:none}
 .open .sl,.open .meta .ko{transform:translateY(24px);opacity:0;transition:transform 1s cubic-bezier(.16,1,.3,1) .35s,opacity 1s .35s}
@@ -479,7 +480,7 @@ function render(){
 }
 // quotes rise word by word
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.intersectionRatio>=.3)e.target.classList.add('in-view');else if(!e.isIntersecting)e.target.classList.remove('in-view')}},{threshold:[0,.3]});
-for(const b of document.querySelectorAll('[data-split]')){b.innerHTML=[...b.textContent.trim()].map((c,i)=>`<span class="ch" style="transition-delay:${i*70}ms">${esc(c)}</span>`).join('');b.setAttribute('aria-label',b.textContent);io.observe(b)}
+for(const b of document.querySelectorAll('[data-split]')){b.innerHTML='<span class="row">'+[...b.textContent.trim()].map((c,i)=>`<span class="ch" style="transition-delay:${i*70}ms">${esc(c)}</span>`).join('')+'</span>';b.setAttribute('aria-label',b.textContent);io.observe(b)}
 for(const o of document.querySelectorAll('.open'))io.observe(o);
 function splitQuotes(){for(const q of document.querySelectorAll('[data-q]')){const ws=q.textContent.trim().split(/\s+/);q.innerHTML=ws.map((w,i)=>`<span class="w"><span style="transition-delay:${i*45}ms">${i===0?'<span class="mk">“</span>':''}${esc(w)}${i===ws.length-1?'<span class="mk">”</span>':''}</span></span>`).join(' ');io.observe(q)}}
 
@@ -574,7 +575,7 @@ document.addEventListener('click',e=>{
 
 // scroll scenes
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hero=$('.hero'),hs=hero.querySelector('.stick'),grows=[...document.querySelectorAll('[data-grow]')];
+const hero=$('.hero'),hs=hero.querySelector('.stick'),slides=[...document.querySelectorAll('[data-split]')],grows=[...document.querySelectorAll('[data-grow]')];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 let tick=false;
 function frame(){
@@ -584,6 +585,7 @@ function frame(){
  hs.style.setProperty('--ps',(1.25-.25*e).toFixed(3));hs.style.setProperty('--hs',(1-.32*e).toFixed(3));
  hs.style.setProperty('--sy',(40*(1-clamp(p*2-1))).toFixed(1)+'px');hs.style.setProperty('--sv',p>.5?'visible':'hidden');
  if(!reduce){
+  for(const s of slides){const b=s.getBoundingClientRect();const t=clamp((vh-b.top)/(vh+b.height));s.style.setProperty('--bx',(-t*18).toFixed(2)+'vw')}
   for(const g of grows){const b=g.getBoundingClientRect();const t=clamp((vh-b.top)/(vh*.8));g.style.setProperty('--fs',(.78+.22*t).toFixed(3))}
  }
  let cur='';for(const id of['talk','mix','live']){if(document.getElementById(id).getBoundingClientRect().top<vh*.4)cur=id}
