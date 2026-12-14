@@ -1,6 +1,7 @@
 """YouTube RSS에서 새 영상을 읽어 data.json에 더한다 (API 키 필요 없음).
-기존 항목은 지우지 않고, 새 쇼츠·본편만 앞에 붙인다. 게스트 한마디·사진은 data.json에서 직접 고친다."""
-import json, re, sys, urllib.request, xml.etree.ElementTree as ET
+새 쇼츠·본편은 앞에 붙이고, 비공개로 바뀌거나 삭제된 영상은 목록에서 뺀다.
+게스트 한마디·사진은 data.json에서 직접 고친다."""
+import json, re, sys, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 
 FEEDS = {
@@ -28,6 +29,40 @@ def feed(url):
     return out
 
 
+GONE_CODES = {400, 401, 403, 404}  # oEmbed: 401 비공개, 404 삭제, 403 퍼가기 막힘(사이트에서 재생 불가)
+
+
+def status(video_id):
+    """'ok' / 'gone' / 'unknown'. 네트워크 오류·제한(429 등)은 unknown이라 지우지 않는다."""
+    url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(f"https://www.youtube.com/watch?v={video_id}", safe="")
+    req = urllib.request.Request(url, headers={"User-Agent": "others-archive/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return "ok" if r.status == 200 else "unknown"
+    except urllib.error.HTTPError as e:
+        return "gone" if e.code in GONE_CODES else "unknown"
+    except Exception:
+        return "unknown"
+
+
+def prune(d):
+    """비공개·삭제된 쇼츠는 지우고, 본편이 사라진 게스트는 ep를 비운다(다시 공개되면 RSS로 돌아온다)."""
+    G, S = d["guests"], d["shorts"]
+    ids = [s["id"] for s in S] + [g["ep"] for g in G if g.get("ep")]
+    st = {i: status(i) for i in ids}
+    gone = {i for i, v in st.items() if v == "gone"}
+    if not any(v == "ok" for v in st.values()):
+        print("prune: 확인 실패, 건너뜀"); return []
+    if len(gone) > max(3, len(ids) // 3):
+        print(f"prune: {len(gone)}개가 한꺼번에 사라짐, 이상해서 건너뜀"); return []
+    removed = [f"쇼츠 {s['title']}" for s in S if s["id"] in gone]
+    d["shorts"] = [s for s in S if s["id"] not in gone]
+    for g in G:
+        if g.get("ep") in gone:
+            removed.append(f"본편 {g['en']}"); g.pop("ep")
+    return removed
+
+
 def guest_for(title, guests, series):
     t = title.lower()
     for g in guests:
@@ -43,6 +78,7 @@ def name_from(title):
 
 def main():
     d = json.loads(DATA.read_text())
+    before = json.dumps(d, ensure_ascii=False, sort_keys=True)
     G, S = d["guests"], d["shorts"]
     known = {s["id"] for s in S} | {g.get("ep") for g in G} | {g.get("teaser") for g in G}
     added = []
@@ -82,11 +118,13 @@ def main():
         elif re.search(r"OTHERSmix\s*:", v["title"], re.I): add_episode(v, "mix")
         # 티저·기타 영상은 건너뜀
 
-    if added:
+    removed = prune(d)
+    if json.dumps(d, ensure_ascii=False, sort_keys=True) != before:
         import datetime
         d["updated"] = datetime.date.today().isoformat()
         DATA.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     print("added:", len(added)); [print(" -", a) for a in added]
+    print("removed:", len(removed)); [print(" -", a) for a in removed]
 
 
 if __name__ == "__main__":
