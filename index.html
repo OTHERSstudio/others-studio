@@ -330,10 +330,7 @@ nav a.s{transition:background .3s,color .3s}
 .label .logo{width:72%;aspect-ratio:4559/641;color:#000}
 .label::after{content:"";position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:#000;left:50%;top:50%;translate:-50% -50%;margin-top:14%}
 .needle{position:absolute;right:-4%;top:50%;width:12%;height:2px;background:linear-gradient(90deg,var(--c),rgba(255,255,255,.9));translate:0 -50%;border-radius:2px;box-shadow:0 0 14px var(--c)}
-.mini{position:relative;width:clamp(96px,9vw,136px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;margin-bottom:22px;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.9);animation:fadein .6s cubic-bezier(.32,.72,0,1)}
-.mini{cursor:pointer}.mini.paused::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/34px no-repeat}
-.mini iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-.mini[hidden]{display:none}
+.now .snd{margin-left:10px}.now .snd[hidden]{display:none}
 .now .hint2{margin:0 0 18px;font-weight:600;font-size:15px}
 .now .nt{margin:0;font-weight:700;font-size:clamp(34px,4.6vw,68px);line-height:1;letter-spacing:-.045em}
 .now .na{margin:12px 0 28px;font-weight:700;font-size:clamp(16px,1.6vw,20px);color:var(--c)}
@@ -406,7 +403,7 @@ nav a.s{transition:background .3s,color .3s}
  <div class="mood"><p class="mood-q" data-q>What’s the mood of this mix?</p></div>
  <div class="deck" id="deck">
   <div class="disc-wrap"><div class="disc" id="disc"><div class="spokes" id="spokes"></div><div class="label"><span class="logo" style="--m:url(logo/mix.svg)" role="img" aria-label="OTHERS mix"></span></div></div><div class="needle" aria-hidden="true"></div></div>
-  <div class="now"><div class="mini" id="mini" hidden></div><p class="hint2">판을 돌려서 골라 보세요</p><p class="nt" id="now-t"></p><p class="na" id="now-a"></p><button class="pbtn" id="now-play" type="button">Play</button></div>
+  <div class="now"><p class="hint2">판을 돌려서 골라 보세요</p><p class="nt" id="now-t"></p><p class="na" id="now-a"></p><button class="pbtn" id="now-play" type="button">Play</button><button class="pbtn snd" id="now-snd" type="button" hidden>Sound off</button></div>
  </div>
  <div class="sets" id="mix-sets" style="padding-top:clamp(40px,6vw,80px)"></div>
  <div class="rail-h"><h2>Shorts</h2><div class="arrows" data-for="r-mix"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
@@ -538,19 +535,20 @@ function deck(){
   scratch(0);if(d.moved<4){if(d.tgt){const k=+d.tgt.dataset.k;if(k===cur)playFeed('mix',k%n);else snapTo(k)}return}
   let v=d.v*16,r=R;const spin=()=>{if(Math.abs(v)<.15){scratch(0);snapTo(idx(r));return}r+=v;v*=.94;scratch(v);set(r);requestAnimationFrame(spin)};spin()};
  disc.addEventListener('pointerup',end);disc.addEventListener('pointercancel',end);
- // music: the short you stop on plays in a small visible player next to the disc
- const mini=$('#mini');let mf=null,mid='',mT=0,mOn=false;
- const ytCmd=(f,a=[])=>{try{mf&&mf.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a}),'*')}catch(e){}};
- const music=id=>{if(!id)return;mid=id;mini.hidden=false;
-  if(!mf){mf=document.createElement('iframe');mf.allow='autoplay; encrypted-media';mf.title='지금 고른 곡';mf.src=embed(id)+'&enablejsapi=1&controls=0&loop=1&playlist='+encodeURIComponent(id);mini.appendChild(mf)}
-  else{ytCmd('loadVideoById',[id]);ytCmd('playVideo')}};
- const queue=()=>{if(!mOn)return;clearTimeout(mT);mT=setTimeout(()=>{mini.classList.remove('paused');const id=list[cur%n].id;if(id!==mid)music(id);else ytCmd('playVideo')},450)};
- const hush=()=>{clearTimeout(mT);ytCmd('pauseVideo')};
- disc.addEventListener('pointerdown',()=>{mOn=true;hush()});
+ // music: the clip of the short you stop on plays from the site's own audio/ files (no YouTube)
+ let mOn=false,mute=false,mT=0,curSrc=null,curG=null,mid='';const bufs={},sndB=$('#now-snd');
+ const getBuf=id=>bufs[id]||(bufs[id]=fetch('audio/'+encodeURIComponent(id)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>getAC().decodeAudioData(a,res,rej))).catch(()=>null));
+ const stopSong=()=>{const c=getAC();if(!c||!curSrc)return;const s=curSrc;curG.gain.cancelScheduledValues(c.currentTime);curG.gain.setTargetAtTime(0,c.currentTime,.1);setTimeout(()=>{try{s.stop()}catch(e){}},600);curSrc=curG=null;mid=''};
+ const vol=v=>{const c=getAC();if(c&&curG){curG.gain.cancelScheduledValues(c.currentTime);curG.gain.setTargetAtTime(v,c.currentTime,.08)}};
+ const playSong=async id=>{const c=getAC();if(!c)return;const b=await getBuf(id);if(!b||list[cur%n].id!==id||!mOn||mute||drag)return;stopSong();
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(c.destination);s.start();g.gain.setTargetAtTime(.9,c.currentTime,.15);curSrc=s;curG=g;mid=id;sndB.hidden=false};
+ const queue=()=>{if(!mOn||mute)return;clearTimeout(mT);mT=setTimeout(()=>{const id=list[cur%n].id;if(id===mid)vol(.9);else playSong(id)},350)};
+ const hush=()=>{clearTimeout(mT);stopSong()};
+ disc.addEventListener('pointerdown',()=>{mOn=true;vol(.12)});
  onSettle=queue;
- mini.addEventListener('click',()=>{const p=mini.classList.toggle('paused');ytCmd(p?'pauseVideo':'playVideo')});
- window.__deckHush=()=>{hush()};
- new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting)hush();else if(mOn&&mid)ytCmd('playVideo')},{threshold:0}).observe($('#deck'));
+ sndB.addEventListener('click',()=>{mute=!mute;sndB.textContent=mute?'Sound on':'Sound off';if(mute)hush();else{mOn=true;queue()}});
+ window.__deckHush=hush;
+ new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting)hush()},{threshold:0}).observe($('#deck'));
  $('#now-play').addEventListener('click',()=>playFeed('mix',cur%n));
  disc.tabIndex=0;disc.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();snapTo((cur+1)%m)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();snapTo((cur-1+m)%m)}if(e.key==='Enter')playFeed('mix',cur%n)});
 }
