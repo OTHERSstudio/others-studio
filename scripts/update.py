@@ -15,9 +15,20 @@ DATA = ROOT / "data.json"
 
 
 def feed(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "others-archive/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        root = ET.fromstring(r.read())
+    """RSS를 읽는다. 유튜브가 잠깐 503 등을 내면 몇 번 다시 시도하고, 그래도 안 되면 이번엔 건너뛴다."""
+    import time
+    root = None
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "others-archive/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                root = ET.fromstring(r.read())
+            break
+        except Exception as e:
+            print(f"feed 실패({i + 1}/3): {e}")
+            time.sleep(5 * (i + 1))
+    if root is None:
+        return []
     out = []
     for e in root.findall("a:entry", NS):
         out.append({
