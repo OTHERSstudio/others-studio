@@ -87,8 +87,8 @@ nav a.s.on{background:var(--c);color:#000}
 .sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50%) 50%;filter:brightness(.7)}
 .sh .t{position:absolute;left:18px;right:18px;bottom:18px;font-weight:700;font-size:20px;line-height:1.2}
 .sh .t small{display:block;font-size:15px;margin-top:4px;font-weight:600;color:var(--c)}
-.sh .play{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.sh .play::after{content:"";border-left:12px solid #000;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.sh .play{position:absolute;top:50%;left:50%;margin:-28px 0 0 -28px;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.sh .play::after{content:"";border-left:16px solid #000;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
 .sh.type{background:var(--card);color:#fff}
 .sh.type .big2{position:absolute;left:18px;right:18px;top:22px;color:var(--c);font-weight:800;font-size:44px;line-height:.95;letter-spacing:-.05em}
 .sh.type .t small{color:var(--c)}
@@ -343,12 +343,12 @@ nav a.s{transition:background .3s,color .3s}
 .needle{pointer-events:none;right:-3%;width:13%;height:3px;background:linear-gradient(90deg,var(--c),rgba(255,255,255,.95))}
 @media (max-width:700px),(hover:none){.hint2{display:none}}
 /* opened: cards glide out of the stack into an even gallery, Apple-style spring */
-.grp.is-open .sh{position:relative;z-index:calc(40 - var(--k));transition:transform .8s cubic-bezier(.32,.72,0,1),box-shadow .8s cubic-bezier(.32,.72,0,1)}
-@media(hover:hover){.grp.is-open .sh:hover{transform:translateY(-12px) scale(1.02)!important;z-index:50;box-shadow:0 34px 60px -14px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.45)!important}}
+.grp.is-open .sh{position:relative;transition:filter .25s}
+/* open cards: no motion, only a light brighten on press like our glass buttons */
 .grp.is-open .sh{scroll-snap-align:start!important}
 .grp.is-open{scroll-snap-align:none}
 .rail:has(.grp.is-open){scroll-snap-type:x proximity}
-.grp.is-open .sh:active{transform:scale(.97)!important;transition-duration:.18s}
+.grp.is-open .sh:active{filter:brightness(1.22);transition-duration:.08s}
 .sh,.epc,.tv,.disc,.spk{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
