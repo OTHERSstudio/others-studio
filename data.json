@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "guests": [
   {
    "key": "bewhy",
@@ -169,6 +169,12 @@
  ],
  "shorts": [
   {
+   "id": "TOZMQ_iHgEw",
+   "title": "Kanye를 일부러 안 들은 이유",
+   "guest": "bewhy",
+   "series": "talk"
+  },
+  {
    "id": "-YKFw3G8_W4",
    "title": "비와이 하면 떠오르는 것",
    "guest": "bewhy",
@@ -195,12 +201,6 @@
   {
    "id": "oD_enrOwOpc",
    "title": "세상 모든 건 다 종교다",
-   "guest": "bewhy",
-   "series": "talk"
-  },
-  {
-   "id": "Ihd9JycXIVc",
-   "title": "절대 되고 싶지 않은 모습",
    "guest": "bewhy",
    "series": "talk"
   },
