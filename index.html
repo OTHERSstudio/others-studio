@@ -159,7 +159,10 @@ footer h2 .ko{display:block;font-size:.3em;letter-spacing:-.04em;margin-top:24px
 .epc .nm .ko{font-size:.78em}
 .epc .nm small{display:block;font-size:15px;letter-spacing:0;margin-top:6px;color:var(--c)}
 .epc:focus-visible .th16{outline:3px solid var(--c);outline-offset:3px}
-.epc.next .th16{display:grid;place-items:center;font-weight:800;font-size:clamp(34px,5vw,72px);letter-spacing:-.05em;border:2px solid var(--c);background:transparent}
+.epc.next{width:clamp(170px,20vw,240px)}
+.epc.next .th16{display:grid;place-items:center;background:transparent;aspect-ratio:auto;height:calc(clamp(300px,46vw,680px) * 9 / 16)}
+.epc.next .mb{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:26px;font-weight:700;font-size:17px;background:var(--glass);color:#fff;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--glass-b);transition:background .25s}
+.epc.next:hover .mb{background:var(--glass-h)}.epc.next:active .mb{background:rgba(255,255,255,.34)}
 .epc.next .th16 i{font-style:normal;color:var(--c)}
 /* shorts grouped by guest */
 .grp{flex:none;display:flex;position:relative;scroll-snap-align:start;margin-right:clamp(64px,8vw,120px);--w:clamp(200px,23vw,300px);perspective:1100px;perspective-origin:30% 40%}
@@ -382,7 +385,6 @@ nav a.s{transition:background .3s,color .3s}
  <div id="talk-quotes"></div>
  <div class="rail-h"><h2>Episodes</h2><div class="arrows" data-for="r-eps"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
  <div class="rail" id="r-eps"></div>
- <div style="padding:0 max(5vw,16px)"><a class="more" href="https://www.youtube.com/playlist?list=PLOoG-sWxO1Gc">유튜브에서 전체 보기 →</a></div>
  <div class="rail-h"><h2>Shorts</h2><div class="arrows" data-for="r-talk"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
  <div class="rail" id="r-talk"></div>
 <div style="height:clamp(56px,8vw,112px)"></div>
@@ -474,7 +476,7 @@ function render(){
   `<div class="quote wph"><div class="bgp" style="--px:${esc(g.photoPos||'50%')}"><img src="${esc(g.photo)}" alt="" loading="lazy"></div><div class="in"><p class="q ko" data-q>${esc(g.quote)}</p><div class="who">${g.quoteBy?esc(g.quoteBy)+' · '+esc(g.en):nm(g)}</div></div></div>`:
   `<div class="quote"><div class="in" style="padding:0"><p class="q ko" data-q>${esc(g.quote)}</p><div class="who">${g.quoteBy?esc(g.quoteBy)+' · ':''}${nm(g)}</div></div></div>`).join('');
  $('#r-talk').innerHTML=rail('talk');$('#r-mix').innerHTML=rail('mix');deck();
- $('#r-eps').innerHTML=talk.map(g=>`<button class="epc" data-ep="${esc(g.ep)}" data-t="${esc(g.en)}"><span class="th16"><img src="${thumb(g.ep,'maxresdefault')}" data-next="${thumb(g.ep,'hqdefault')}" data-photo="${esc(g.photo||'')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy"><span class="play"></span></span><span class="nm">${esc(g.en)}${g.ko?` <span class="ko">${esc(g.ko)}</span>`:''}${g.date?`<small>${esc(g.date.replace(/-/g,'.'))}</small>`:''}</span></button>`).join('')+`<a class="epc next" href="https://www.instagram.com/othersxothers/"><span class="th16"><span>Next <i>→</i></span></span><span class="nm">다음 이야기<small>@othersxothers</small></span></a>`;
+ $('#r-eps').innerHTML=talk.map(g=>`<button class="epc" data-ep="${esc(g.ep)}" data-t="${esc(g.en)}"><span class="th16"><img src="${thumb(g.ep,'maxresdefault')}" data-next="${thumb(g.ep,'hqdefault')}" data-photo="${esc(g.photo||'')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy"><span class="play"></span></span><span class="nm">${esc(g.en)}${g.ko?` <span class="ko">${esc(g.ko)}</span>`:''}${g.date?`<small>${esc(g.date.replace(/-/g,'.'))}</small>`:''}</span></button>`).join('')+`<a class="epc next" href="https://www.youtube.com/playlist?list=PLOoG-sWxO1Gc" target="_blank" rel="noopener"><span class="th16"><span class="mb">더보기 →</span></span></a>`;
  $('#mix-sets').innerHTML=mix.map(g=>tv(g,'Play',1)).join('');
  splitQuotes();
 }
