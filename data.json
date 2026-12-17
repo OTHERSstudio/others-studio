@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "guests": [
   {
    "key": "bewhy",
@@ -126,6 +126,17 @@
     "nafla",
     "Nafla",
     "나플라"
+   ]
+  },
+  {
+   "key": "marcopedro",
+   "series": "mix",
+   "en": "MARCO PEDRO",
+   "ko": "",
+   "ep": "LRa9ybe47uU",
+   "date": "2026-12-17",
+   "match": [
+    "MARCO PEDRO"
    ]
   },
   {
@@ -407,6 +418,12 @@
    "title": "실수가 무기가 되는 시대?",
    "guest": "nafla",
    "series": "talk"
+  },
+  {
+   "id": "xkb2HitmZAw",
+   "title": "Different shades of house",
+   "guest": "",
+   "series": "mix"
   },
   {
    "id": "J4N40oAFc8Q",
