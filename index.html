@@ -17,8 +17,9 @@
    PICTURE: full-bleed black and white studio stills that open up as you scroll.
    COLOUR and TYPE: black, white, one series colour per section; Geist 600-800 + Noto Sans KR Bold.
    LAYOUT: sticky full-screen scenes, then rails and lists; one column on phones. */
-:root{color-scheme:dark;--bg:#000;--ink:#fff;--talk:#8AC6AA;--mix:#E9D66B;--live:#F0937F;--card:#141414}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--talk:#E3E652;--mix:#3E499D;--live:#E777AB;--on:#000;--card:#141414}
 *{box-sizing:border-box;min-width:0}
+#mix,nav a[href="#mix"],.feed[style*="--mix"]{--on:#fff}/* text on the deep mix blue is white */
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Geist,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
@@ -31,7 +32,7 @@ nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;jus
 nav .logo{width:108px;height:16px;--m:url(logo/others.svg)}
 nav ul{display:flex;gap:4px;margin:0;padding:0;list-style:none}
 nav a.s{display:flex;align-items:center;height:44px;padding:0 12px;font-weight:700;font-size:16px;border-radius:22px}
-nav a.s.on{background:var(--c);color:#000}
+nav a.s.on{background:var(--c);color:var(--on)}
 
 /* hero */
 .hero{height:230vh;position:relative}
@@ -50,7 +51,7 @@ nav a.s.on{background:var(--c);color:#000}
 @keyframes cue{0%,100%{transform:translate(-50%,0) scaleY(.4)}50%{transform:translate(-50%,8px) scaleY(1)}}
 
 /* series opener */
-.open{background:var(--c);color:#000;padding:clamp(88px,14vh,160px) 0 clamp(40px,6vw,72px);overflow:hidden}
+.open{background:var(--c);color:var(--on);padding:clamp(88px,14vh,160px) 0 clamp(40px,6vw,72px);overflow:hidden}
 .big{font-weight:800;font-size:clamp(140px,34vw,520px);line-height:.8;letter-spacing:-.07em;white-space:nowrap;padding:0 0 .06em 3vw;overflow:hidden;text-rendering:geometricPrecision}
 .big .row{display:inline-block;transform:translate3d(var(--bx,0),0,0)}
 .big .ch{display:inline-block}
@@ -101,7 +102,7 @@ nav a.s.on{background:var(--c);color:#000}
 .eps .n{font-weight:700;font-size:clamp(26px,4.4vw,60px);line-height:1.05;letter-spacing:-.045em}
 .eps .n .ko{font-size:.62em}
 .eps .d{font-weight:600;font-size:16px;white-space:nowrap}
-.more{display:inline-flex;align-items:center;gap:10px;margin-top:28px;height:48px;padding:0 22px;border-radius:24px;background:var(--c);color:#000;font-weight:700}
+.more{display:inline-flex;align-items:center;gap:10px;margin-top:28px;height:48px;padding:0 22px;border-radius:24px;background:var(--c);color:var(--on);font-weight:700}
 
 /* mix feature */
 .feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:center;padding:clamp(64px,9vw,128px) max(5vw,16px) 0}
@@ -200,7 +201,7 @@ footer h2 .ko{display:block;font-size:.3em;letter-spacing:-.04em;margin-top:24px
 .cell .nm .ko{display:block;font-size:.8em;font-weight:700}
 .cell .nm small{display:block;font-size:13px;color:var(--c);margin-top:3px}
 .cell:focus-visible .sq{outline:3px solid var(--c);outline-offset:3px}
-.cell.next .sq{background:var(--c);color:#000;display:grid;place-items:center;font-weight:800;font-size:clamp(22px,4vw,56px);letter-spacing:-.05em}
+.cell.next .sq{background:var(--c);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:clamp(22px,4vw,56px);letter-spacing:-.05em}
 /* quote marks */
 .q .mk{color:var(--c)}
 .mk{font-family:Geist,sans-serif!important;font-weight:600}
@@ -289,7 +290,7 @@ button.win:focus-visible .ring{outline:4px solid #fff;outline-offset:6px}
 .arrows button:hover,.more:hover,.links a:hover,.ov .x:hover,.tv:hover .pbtn,.sh:hover .play,.epc:hover .play{background:var(--glass-h)!important}
 .sh .play::after,.epc .th16 .play::after{border-left-color:#fff}
 .pbtn::before{border-left-color:#fff}
-nav a.s.on{background:color-mix(in srgb,var(--c) 88%,#fff);color:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+nav a.s.on{background:color-mix(in srgb,var(--c) 88%,#fff);color:var(--on);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.7)}
 nav a.s{transition:background .3s,color .3s}
 .sets .tv .shade{display:none}.sets .tv .cap{justify-content:flex-end}
 
@@ -330,7 +331,7 @@ nav a.s{transition:background .3s,color .3s}
 .spk b{position:absolute;left:40%;right:6%;top:0;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 clamp(10px,1vw,13px)/1.2 Geist,sans-serif;letter-spacing:-.01em;color:#5a5a5a;transition:color .3s,text-shadow .3s;cursor:pointer}
 .spk.on b{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.55),0 0 28px var(--c)}
 .label{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.label .logo{width:72%;aspect-ratio:4559/641;color:#000}
+.label .logo{width:72%;aspect-ratio:4559/641;color:var(--on)}
 .label::after{content:"";position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:#000;left:50%;top:50%;translate:-50% -50%;margin-top:14%}
 .needle{position:absolute;right:-4%;top:50%;width:12%;height:2px;background:linear-gradient(90deg,var(--c),rgba(255,255,255,.9));translate:0 -50%;border-radius:2px;box-shadow:0 0 14px var(--c)}
 .now .snd{margin-left:10px}.now .snd[hidden]{display:none}
