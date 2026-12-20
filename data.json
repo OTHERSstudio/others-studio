@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "guests": [
   {
    "key": "bewhy",
@@ -179,6 +179,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "exK4TbgicJQ",
+   "title": "비와이가 박자를 대하는 법",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "TOZMQ_iHgEw",
    "title": "Kanye를 일부러 안 들은 이유",
