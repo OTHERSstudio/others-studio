@@ -226,7 +226,8 @@ footer h2 .ko{display:block;font-size:.3em;letter-spacing:-.04em;margin-top:24px
 .eps .th img{width:100%;height:100%;object-fit:cover}
 .eps .n small{display:block;font-size:15px;letter-spacing:0;font-weight:600;margin-top:6px;color:var(--ct,var(--c))}
 /* mix sets */
-.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:clamp(48px,6vw,80px) max(5vw,16px) 0}
+.sets .tv{flex:none;width:clamp(300px,46vw,680px);scroll-snap-align:start}/* mix sets: one swipeable row, like Episodes */
+@media(max-width:700px){.sets .tv{width:84vw}}
 .sets .tv{border-radius:18px}.sets .tv .cap b{font-size:clamp(22px,2.4vw,32px)}
 /* mix: the round window from the set's opening frame */
 .win{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#cbb488 0,#b19866 38%,#9c8862 75%)}
@@ -283,7 +284,7 @@ button.win:focus-visible .ring{outline:4px solid #fff;outline-offset:6px}
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;font-weight:700;font-size:14px;background:#fff;color:#000;border-radius:16px;padding:6px 12px;pointer-events:none;transition:visibility 0s 2.5s}
 .hint.gone{visibility:hidden}
 @media(max-width:700px){.sets .tv .shade{display:none}.sets .tv .cap{left:auto;right:12px;bottom:12px;flex-direction:row!important}.sets .tv .cap b{font-size:17px!important}.sets .tv .pbtn{height:36px;padding:0 16px;font-size:14px}}
-@media(max-width:700px){.sets{grid-template-columns:minmax(0,1fr)}.eps .th{display:none}.tv .cap{flex-direction:column;align-items:start}}
+@media(max-width:700px){.eps .th{display:none}.tv .cap{flex-direction:column;align-items:start}}
 
 /* glass buttons */
 :root{--glass:rgba(255,255,255,.14);--glass-h:rgba(255,255,255,.24);--glass-b:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25)}
@@ -428,7 +429,8 @@ nav a.s{transition:background .3s,color .3s}
   <div class="disc-wrap"><div class="disc" id="disc"><div class="spokes" id="spokes"></div><div class="label"><span class="logo" style="--m:url(logo/mix.svg)" role="img" aria-label="OTHERS mix"></span></div></div><div class="needle" aria-hidden="true"></div></div>
   <div class="now"><p class="hint2">판을 돌려서 골라 보세요</p><p class="nt" id="now-t"></p><p class="na" id="now-a"></p><button class="pbtn" id="now-play" type="button">Play</button><button class="pbtn snd" id="now-snd" type="button" hidden>Sound off</button></div>
  </div>
- <div class="sets" id="mix-sets" style="padding-top:clamp(40px,6vw,80px)"></div>
+ <div class="rail-h"><h2>Sets</h2><div class="arrows" data-for="mix-sets"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
+ <div class="rail sets" id="mix-sets"></div>
  <div class="rail-h"><h2>Shorts</h2><div class="arrows" data-for="r-mix"><button aria-label="이전">←</button><button aria-label="다음">→</button></div></div>
  <div class="rail" id="r-mix"></div>
  <div style="height:clamp(56px,8vw,112px)"></div>
