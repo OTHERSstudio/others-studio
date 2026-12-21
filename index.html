@@ -9,6 +9,7 @@
 <meta property="og:title" content="What's your OTHERS?">
 <meta property="og:description" content="OTHERS talk · mix · live archive">
 <meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -419,7 +420,7 @@ nav a.s{transition:background .3s,color .3s}
   </div>
  </div>
  <div class="feat">
-  <div class="circ" data-grow><img src="img/p102.jpg" alt="OTHERS 스튜디오 원형 창 앞의 DJ" loading="lazy"></div>
+  <div class="circ" data-grow><img src="img/p102.jpg" alt="OTHERS 스튜디오 원형 창 앞의 DJ" loading="lazy" decoding="async"></div>
   <div><span class="logo flogo" style="--m:url(logo/mix.svg)" role="img" aria-label="OTHERS mix"></span><p class="ko">당신의 공간을 감각적으로 만들어줄 다양한 믹스</p><p class="en1">Mixes that set the mood of your space.</p></div>
  </div>
  <div class="mood"><p class="mood-q" data-q>What’s the mood of this mix?</p></div>
@@ -464,15 +465,16 @@ nav a.s{transition:background .3s,color .3s}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const thumb=(id,q)=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/${q}.jpg`;
+const BIG=matchMedia('(max-width:700px)').matches?'sddefault':'maxresdefault';// phones get the 640px thumbnail, not 1280px
 const yt=(id,short)=>short?`https://youtube.com/shorts/${encodeURIComponent(id)}`:`https://youtu.be/${encodeURIComponent(id)}`;
 const embed=id=>`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
 const nm=g=>g.ko?`${esc(g.en)} <span class="ko">(${esc(g.ko)})</span>`:esc(g.en);
 // image fallback chain: maxres -> hq -> hide (type card shows through)
 window.thumbFail=img=>{const n=img.dataset.next,p=img.dataset.photo;if(n){img.dataset.next='';img.src=n}else if(p){img.dataset.photo='';img.removeAttribute('onload');img.src=p}else img.remove()};
-const im=(id,cls='',ph='')=>`<img ${cls} src="${thumb(id,'maxresdefault')}" data-next="${thumb(id,'hqdefault')}" data-photo="${esc(ph)}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy">`;
+const im=(id,cls='',ph='')=>`<img ${cls} src="${thumb(id,BIG)}" data-next="${thumb(id,'hqdefault')}" data-photo="${esc(ph)}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy" decoding="async">`;
 
 let D;
-fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{});
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;render();window.warmImgs&&warmImgs()}).catch(()=>{});
 
 function tv(g,label,bare){return `<button class="tv" data-ep="${esc(g.ep)}" data-t="${esc(g.en)}" aria-label="${esc(g.en)} ${esc(label)}">${im(g.ep,'',g.photo||'')}<span class="shade"></span><span class="cap">${bare?'':`<b>${nm(g)}</b>`}<span class="pbtn">${esc(label)}</span></span></button>`}
 function seriesShorts(series){
@@ -485,18 +487,18 @@ function rail(series){
  const G=Object.fromEntries(D.guests.map(g=>[g.key,g]));
  const groups=[];list.forEach((s,i)=>{const last=groups[groups.length-1];if(last&&last.k===s.guest)last.items.push([s,i]);else groups.push({k:s.guest,items:[[s,i]]})});
  return groups.map(gr=>{const g=G[gr.k]||{en:''};
-  const n=gr.items.length,ly=k=>gr.items[k]?`<span class="ly ly${k}"><img src="${thumb(gr.items[k][0].id,'oar2')}" onerror="this.remove()" alt="" loading="lazy"></span>`:'';
-  return `<div class="grp" data-n="${n}">${ly(2)}${ly(1)}${gr.items.map(([s,i],j)=>`<a class="sh type" style="--k:${j}" role="button" tabindex="0" data-href="${yt(s.id,1)}" data-feed="${series}" data-i="${i}"><img src="${thumb(s.id,'oar2')}" data-next="${thumb(s.id,'hqdefault')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy" style="filter:none"><span class="shade"></span>${j===0?(g.series==='mix'&&g.quote?`<span class="gname"><span class="mk">“</span>${esc(g.quote)}<span class="mk">”</span><small>${esc(g.en)}</small></span>`:`<span class="gname">${esc(g.ko||g.en)}${g.ko?`<small>${esc(g.en)}</small>`:''}</span>`):''}<span class="play"></span><span class="t">${esc(s.title)}<small>${esc(g.en)}</small></span></a>`).join('')}</div>`}).join('');
+  const n=gr.items.length,ly=k=>gr.items[k]?`<span class="ly ly${k}"><img src="${thumb(gr.items[k][0].id,'oar2')}" onerror="this.remove()" alt="" loading="lazy" decoding="async"></span>`:'';
+  return `<div class="grp" data-n="${n}">${ly(2)}${ly(1)}${gr.items.map(([s,i],j)=>`<a class="sh type" style="--k:${j}" role="button" tabindex="0" data-href="${yt(s.id,1)}" data-feed="${series}" data-i="${i}"><img src="${thumb(s.id,'oar2')}" data-next="${thumb(s.id,'hqdefault')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy" decoding="async" style="filter:none"><span class="shade"></span>${j===0?(g.series==='mix'&&g.quote?`<span class="gname"><span class="mk">“</span>${esc(g.quote)}<span class="mk">”</span><small>${esc(g.en)}</small></span>`:`<span class="gname">${esc(g.ko||g.en)}${g.ko?`<small>${esc(g.en)}</small>`:''}</span>`):''}<span class="play"></span><span class="t">${esc(s.title)}<small>${esc(g.en)}</small></span></a>`).join('')}</div>`}).join('');
 }
 function render(){
  const talk=D.guests.filter(g=>g.series==='talk'&&g.ep),mix=D.guests.filter(g=>g.series==='mix'&&g.ep);
  const all=talk.filter(g=>g.quote),qs=all.slice(0,3);
  const mk=t=>`<span class="mk">“</span>${esc(t)}<span class="mk">”</span>`;
  $('#talk-quotes').innerHTML=qs.map(g=>g.photo?
-  `<div class="quote wph"><div class="bgp" style="--px:${esc(g.photoPos||'50%')}"><img src="${esc(g.photo)}" alt="" loading="lazy"></div><div class="in"><p class="q ko" data-q>${esc(g.quote)}</p><div class="who">${g.quoteBy?esc(g.quoteBy)+' · '+esc(g.en):nm(g)}</div></div></div>`:
+  `<div class="quote wph"><div class="bgp" style="--px:${esc(g.photoPos||'50%')}"><img src="${esc(g.photo)}" alt="" loading="lazy" decoding="async"></div><div class="in"><p class="q ko" data-q>${esc(g.quote)}</p><div class="who">${g.quoteBy?esc(g.quoteBy)+' · '+esc(g.en):nm(g)}</div></div></div>`:
   `<div class="quote"><div class="in" style="padding:0"><p class="q ko" data-q>${esc(g.quote)}</p><div class="who">${g.quoteBy?esc(g.quoteBy)+' · ':''}${nm(g)}</div></div></div>`).join('');
  $('#r-talk').innerHTML=rail('talk');$('#r-mix').innerHTML=rail('mix');deck();
- $('#r-eps').innerHTML=talk.map(g=>`<button class="epc" data-ep="${esc(g.ep)}" data-t="${esc(g.en)}"><span class="th16"><img src="${thumb(g.ep,'maxresdefault')}" data-next="${thumb(g.ep,'hqdefault')}" data-photo="${esc(g.photo||'')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy"><span class="play"></span></span><span class="nm">${esc(g.en)}${g.ko?` <span class="ko">${esc(g.ko)}</span>`:''}${g.date?`<small>${esc(g.date.replace(/-/g,'.'))}</small>`:''}</span></button>`).join('')+`<a class="epc next" href="https://www.youtube.com/playlist?list=PLOoG-sWxO1Gc" target="_blank" rel="noopener"><span class="th16"><span class="mb">더보기 →</span></span></a>`;
+ $('#r-eps').innerHTML=talk.map(g=>`<button class="epc" data-ep="${esc(g.ep)}" data-t="${esc(g.en)}"><span class="th16"><img src="${thumb(g.ep,BIG)}" data-next="${thumb(g.ep,'hqdefault')}" data-photo="${esc(g.photo||'')}" onerror="thumbFail(this)" onload="this.naturalWidth<=120&&thumbFail(this)" alt="" loading="lazy" decoding="async"><span class="play"></span></span><span class="nm">${esc(g.en)}${g.ko?` <span class="ko">${esc(g.ko)}</span>`:''}${g.date?`<small>${esc(g.date.replace(/-/g,'.'))}</small>`:''}</span></button>`).join('')+`<a class="epc next" href="https://www.youtube.com/playlist?list=PLOoG-sWxO1Gc" target="_blank" rel="noopener"><span class="th16"><span class="mb">더보기 →</span></span></a>`;
  $('#mix-sets').innerHTML=mix.map(g=>tv(g,'Play',1)).join('');
  splitQuotes();
 }
@@ -608,6 +610,9 @@ document.addEventListener('click',e=>{
  const sh=e.target.closest('[data-feed]');if(sh){e.preventDefault();playFeed(sh.dataset.feed,+sh.dataset.i)}
 });
 
+// start loading a block's pictures about 1.5 screens before it scrolls in, instead of waiting for the browser's late lazy-load
+{const warm=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'});warm.unobserve(e.target)}},{rootMargin:'150% 0px'});
+ window.warmImgs=()=>document.querySelectorAll('.rail,.quote,.feat,.win,.cells').forEach(el=>warm.observe(el));warmImgs()}
 // scroll scenes
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hero=$('.hero'),hs=hero.querySelector('.stick'),slides=[...document.querySelectorAll('[data-split]')],grows=[...document.querySelectorAll('[data-grow]')];
