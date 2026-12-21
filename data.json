@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "guests": [
   {
    "key": "bewhy",
@@ -179,6 +179,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "5--_4gXNUsA",
+   "title": "앨범 커버 속 수정란",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "exK4TbgicJQ",
    "title": "비와이가 박자를 대하는 법",
