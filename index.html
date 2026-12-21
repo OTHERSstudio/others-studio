@@ -52,7 +52,7 @@ nav a.s.on{background:var(--c);color:var(--on)}
 
 /* series opener */
 .open{background:var(--c);color:var(--on);padding:clamp(88px,14vh,160px) 0 clamp(40px,6vw,72px);overflow:hidden}
-.big{font-weight:800;font-size:clamp(140px,34vw,520px);line-height:.8;letter-spacing:-.07em;white-space:nowrap;padding:0 0 .06em 3vw;overflow:hidden;text-rendering:geometricPrecision}
+.big{font-weight:800;font-size:clamp(140px,34vw,520px);line-height:.8;letter-spacing:-.07em;white-space:nowrap;padding:0 0 .06em 3vw;overflow:hidden}
 .big .row{display:inline-block;transform:translate3d(var(--bx,0),0,0)}
 .big .ch{display:inline-block}
 .open .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 5vw;align-items:end;padding:clamp(28px,4vw,48px) max(5vw,16px) 0}
@@ -354,6 +354,25 @@ nav a.s{transition:background .3s,color .3s}
 .rail:has(.grp.is-open){scroll-snap-type:x proximity}
 .grp.is-open .sh:active{filter:brightness(1.22);transition-duration:.08s}
 .sh,.epc,.tv,.disc,.spk{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* phones and touch screens: keep the look, drop the expensive parts.
+   No backdrop blur except the top nav (flat translucent fills instead), lighter shadows, and 2D-only shorts stacks. */
+@media (max-width:700px),(hover:none){
+ .grp .sh,.grp .ly,.epc .th16,.tv,.disc,.label,.sh .play,.epc .th16 .play,.pbtn,.arrows button,.more,.links a,.ov .x,.hint,.fnav button,.epc.next .mb,
+ .sh .play:hover,.epc .th16 .play:hover,.pbtn:hover{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .grp .sh,.grp .ly,.epc .th16,.tv{background:#141414!important}
+ .sh .play,.epc .th16 .play,.pbtn,.arrows button,.more,.links a,.ov .x,.hint,.fnav button,.epc.next .mb{background:rgba(255,255,255,.16)!important}
+ .grp .sh,.grp .ly,.grp .sh:first-of-type,.epc .th16,.tv{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 10px 22px -10px rgba(0,0,0,.8)!important}
+ .feat .circ{box-shadow:0 0 0 2px var(--c)}
+ .disc{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 14px 30px -14px rgba(0,0,0,.9)!important}
+ .grp{perspective:none}
+ .grp .ly1{transform:translate(12px,-7px) scale(.96)}
+ .grp .ly2{transform:translate(24px,-14px) scale(.92)}
+ .grp .ly{transition:none}
+ .grp.is-open .ly{display:none}
+ .grp.is-open .sh~.sh{animation-name:unfold2d}
+}
+@keyframes unfold2d{from{transform:translateX(calc(var(--k) * -1 * (100% + 14px)));opacity:0}to{transform:none;opacity:1}}
+.rail{contain:layout style}
 </style>
 </head>
 <body>
@@ -594,21 +613,29 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hero=$('.hero'),hs=hero.querySelector('.stick'),slides=[...document.querySelectorAll('[data-split]')],grows=[...document.querySelectorAll('[data-grow]')];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 let tick=false;
+// only work on what is on screen: the hero while it is in view, and the [data-split]/[data-grow] blocks currently visible
+const vis=new Set();let heroOn=true,heroLast=false;
+const sio=new IntersectionObserver(es=>{for(const e of es){if(e.target===hero){heroOn=e.isIntersecting;if(!heroOn)heroLast=true}else e.isIntersecting?vis.add(e.target):vis.delete(e.target)}
+ if(!tick){tick=true;requestAnimationFrame(frame)}},{rootMargin:'10% 0px'});
+sio.observe(hero);slides.forEach(x=>sio.observe(x));grows.forEach(x=>sio.observe(x));
 function frame(){
- tick=false;const vh=innerHeight;const r=hero.getBoundingClientRect();
- const p=reduce?1:clamp(-r.top/(r.height-vh));const e=1-Math.pow(1-p,3);
- hs.style.setProperty('--ci',(50*(1-e)).toFixed(2)+'%');hs.style.setProperty('--cr',(28*(1-e)).toFixed(1)+'px');
- hs.style.setProperty('--ps',(1.25-.25*e).toFixed(3));hs.style.setProperty('--hs',(1-.32*e).toFixed(3));
- hs.style.setProperty('--sy',(40*(1-clamp(p*2-1))).toFixed(1)+'px');hs.style.setProperty('--sv',p>.5?'visible':'hidden');
- if(!reduce){
-  for(const s of slides){const b=s.getBoundingClientRect();const t=clamp((vh-b.top)/(vh+b.height));s.style.setProperty('--bx',(-t*18).toFixed(2)+'vw')}
-  for(const g of grows){const b=g.getBoundingClientRect();const t=clamp((vh-b.top)/(vh*.8));g.style.setProperty('--fs',(.78+.22*t).toFixed(3))}
- }
- let cur='';for(const id of['talk','mix','live']){if(document.getElementById(id).getBoundingClientRect().top<vh*.4)cur=id}
- document.querySelectorAll('nav a.s').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+ tick=false;const vh=innerHeight;
+ if(heroOn||heroLast){heroLast=false;const r=hero.getBoundingClientRect();
+  const p=reduce?1:clamp(-r.top/(r.height-vh));const e=1-Math.pow(1-p,3);
+  hs.style.setProperty('--ci',(50*(1-e)).toFixed(2)+'%');hs.style.setProperty('--cr',(28*(1-e)).toFixed(1)+'px');
+  hs.style.setProperty('--ps',(1.25-.25*e).toFixed(3));hs.style.setProperty('--hs',(1-.32*e).toFixed(3));
+  hs.style.setProperty('--sy',(40*(1-clamp(p*2-1))).toFixed(1)+'px');hs.style.setProperty('--sv',p>.5?'visible':'hidden')}
+ if(!reduce)for(const s of vis){const b=s.getBoundingClientRect();
+  if(s.hasAttribute('data-split')){const t=clamp((vh-b.top)/(vh+b.height));s.style.setProperty('--bx',(-t*18).toFixed(2)+'vw')}
+  else{const t=clamp((vh-b.top)/(vh*.8));s.style.setProperty('--fs',(.78+.22*t).toFixed(3))}}
 }
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});
-addEventListener('resize',frame);frame();
+addEventListener('resize',()=>{heroLast=true;frame()});frame();
+// nav highlight: the last series section whose top has passed 40% of the screen
+{const ids=['talk','mix','live'],past={},links=[...document.querySelectorAll('nav a.s')];
+ const set=()=>{let cur='';for(const id of ids)if(past[id])cur=id;links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
+ const nio=new IntersectionObserver(es=>{for(const e of es)past[e.target.id]=e.isIntersecting||e.boundingClientRect.top<0;set()},{rootMargin:'0px 0px -60% 0px'});
+ ids.forEach(id=>nio.observe(document.getElementById(id)));}
 for(const a of document.querySelectorAll('.arrows')){
  const rl=document.getElementById(a.dataset.for);const [pv,nx]=a.querySelectorAll('button');
  const step=d=>{rl.scrollBy({left:d*rl.clientWidth*.8,behavior:'smooth'})};
