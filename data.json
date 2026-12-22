@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "guests": [
   {
    "key": "bewhy",
@@ -179,6 +179,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "x42BxXX_zwM",
+   "title": "비와이의 프로듀싱 방식",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "5--_4gXNUsA",
    "title": "앨범 커버 속 수정란",
