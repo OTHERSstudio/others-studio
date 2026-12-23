@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "guests": [
   {
    "key": "bewhy",
@@ -179,6 +179,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "l7N1iqufnxE",
+   "title": "불완전함을 담은 앨범",
+   "guest": "bewhy",
+   "series": "talk"
+  },
   {
    "id": "x42BxXX_zwM",
    "title": "비와이의 프로듀싱 방식",
