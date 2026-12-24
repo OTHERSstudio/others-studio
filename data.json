@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "guests": [
+  {
+   "key": "thequiett",
+   "series": "talk",
+   "en": "The Quiett",
+   "ko": "더콰이엇",
+   "ep": "3-sYfPuRP5M",
+   "date": "2026-12-24",
+   "match": [
+    "The Quiett",
+    "더콰이엇"
+   ]
+  },
   {
    "key": "bewhy",
    "series": "talk",
