@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "guests": [
   {
    "key": "thequiett",
@@ -191,6 +191,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "0Ly8Qun7a10",
+   "title": "아티스트를 떠나보낼 때",
+   "guest": "thequiett",
+   "series": "talk"
+  },
   {
    "id": "l7N1iqufnxE",
    "title": "불완전함을 담은 앨범",
