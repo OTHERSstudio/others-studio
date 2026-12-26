@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "guests": [
   {
    "key": "thequiett",
@@ -191,6 +191,12 @@
   }
  ],
  "shorts": [
+  {
+   "id": "e_vOVLxD77k",
+   "title": "할아버지가 되어도 랩할 수 있을까",
+   "guest": "thequiett",
+   "series": "talk"
+  },
   {
    "id": "0Ly8Qun7a10",
    "title": "아티스트를 떠나보낼 때",
